@@ -1,168 +1,365 @@
 <!DOCTYPE html>
+
 <html class="dark" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Chronos Canvas: Monastic Minimal Variant</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<title>ChronoLoom Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
+<script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "mono-bg": "#1c1c1e",
-                        "mono-surface": "#2c2c2e",
-                        "mono-border": "rgba(255, 255, 255, 0.2)",
-                        "mono-text-primary": "#f2f2f7",
-                        "mono-text-secondary": "#aeaeb2",
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#050508", // Deep obsidian as requested
+                        "surface-dark": "#101622",
+                        "neon-cyan": "#00f0ff",
+                        "neon-purple": "#bc13fe",
+                        "neon-emerald": "#0aff64",
                     },
                     fontFamily: {
-                        serif: ["Playfair Display", "serif"],
-                        sans: ["Inter", "sans-serif"],
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "sans": ["Space Grotesk", "sans-serif"],
                     },
                     backgroundImage: {
-                        'soft-gradient': "radial-gradient(circle at center, rgba(255,255,255,0.08) 0%, transparent 70%)",
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 10px rgba(13, 89, 242, 0.5), 0 0 20px rgba(13, 89, 242, 0.3)',
+                        'neon-cyan': '0 0 10px rgba(0, 240, 255, 0.5), 0 0 20px rgba(0, 240, 255, 0.3)',
+                        'neon-purple': '0 0 10px rgba(188, 19, 254, 0.5), 0 0 20px rgba(188, 19, 254, 0.3)',
                     }
                 },
             },
         }
     </script>
 <style>
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        ::-webkit-scrollbar-track {
+            background: #050508; 
         }
+        ::-webkit-scrollbar-thumb {
+            background: #282e39; 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b4354; 
+        }
+
+        /* Glassmorphism utilities */
         .glass-panel {
-            background: rgba(30, 30, 32, 0.85);backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.15);box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+            background: rgba(16, 22, 34, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
-        .active-node-glow {
-            position: absolute;
-            z-index: -1;
-            width: 140%;
-            height: 140%;
-            top: -20%;
-            left: -20%;
-            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0) 60%);
-            pointer-events: none;
-        }.connector-line {
-            stroke-dasharray: 2, 4;stroke-width: 0.8px;}
-    </style>
-<style>
-        body {
-          min-height: max(884px, 100dvh);
+        
+        .glass-panel-heavy {
+            background: rgba(16, 22, 34, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Subtle grid background */
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, #1f2937 1px, transparent 1px),
+                              linear-gradient(to bottom, #1f2937 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+        }
+
+        /* Floating animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Pulse glow */
+        @keyframes glow-pulse {
+            0% { box-shadow: 0 0 5px rgba(13, 89, 242, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(13, 89, 242, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(13, 89, 242, 0.2); }
+        }
+        .animate-glow {
+            animation: glow-pulse 3s infinite;
         }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  </head>
-<body class="bg-mono-bg text-mono-text-primary font-sans h-screen w-full overflow-hidden flex flex-col relative antialiased selection:bg-white selection:text-mono-bg">
-<header class="absolute top-0 left-0 right-0 z-50 pt-12 pb-4 px-6 flex justify-between items-center bg-gradient-to-b from-mono-bg/90 to-transparent">
-<div class="flex items-center gap-3 text-mono-text-secondary">
-<span class="material-symbols-outlined text-sm opacity-70">menu_book</span>
-<div class="flex items-center gap-2 text-xs tracking-widest uppercase font-medium">
-<span class="opacity-50">Eldoria</span>
-<span class="opacity-30">/</span>
-<span class="opacity-50">Fractured Lands</span>
-<span class="opacity-30">/</span>
-<span class="text-white border-b border-white/20 pb-0.5">Whispering Woods</span>
+</head>
+<body class="bg-background-dark text-slate-100 font-display antialiased overflow-hidden h-screen flex w-full">
+<!-- Left Sidebar: Task Loom -->
+<aside class="w-80 h-full flex flex-col justify-between glass-panel-heavy z-20 shrink-0 border-r border-white/5">
+<!-- Brand -->
+<div class="p-6">
+<div class="flex items-center gap-3 mb-8">
+<div class="bg-gradient-to-br from-primary to-neon-purple aspect-square rounded-xl size-10 flex items-center justify-center shadow-neon-blue">
+<span class="material-symbols-outlined text-white text-xl">all_inclusive</span>
+</div>
+<div class="flex flex-col">
+<h1 class="text-white text-lg font-bold tracking-wide leading-none">ChronoLoom</h1>
+<p class="text-slate-400 text-xs font-normal tracking-wider mt-1">PRO WEAVER</p>
 </div>
 </div>
-<button class="w-8 h-8 flex items-center justify-center rounded-full border border-mono-border hover:bg-white/5 transition-colors text-mono-text-primary">
-<span class="material-symbols-outlined text-sm">settings</span>
+<!-- Navigation -->
+<nav class="flex flex-col gap-2 mb-8">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/20 text-primary border border-primary/20 transition-all hover:bg-primary/30 group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">dashboard</span>
+<span class="text-sm font-medium">Loom Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">history</span>
+<span class="text-sm font-medium">Archives</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">tune</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+</nav>
+<!-- Task Input -->
+<div class="mb-6">
+<label class="block mb-2 text-xs font-semibold text-slate-500 uppercase tracking-widest">New Thread</label>
+<div class="relative group">
+<input class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all" placeholder="What will you weave?" type="text"/>
+<button class="absolute right-2 top-2 p-1 text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-xl">add_circle</span>
 </button>
+</div>
+</div>
+<!-- Active Tasks List -->
+<div class="flex flex-col gap-3 overflow-y-auto max-h-[calc(100vh-450px)] pr-1">
+<div class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1">Active Threads</div>
+<!-- Task Card 1 (Active) -->
+<div class="p-4 rounded-xl bg-gradient-to-r from-primary/10 to-transparent border border-primary/30 relative group hover:border-primary/50 transition-all cursor-pointer">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l-xl shadow-[0_0_10px_#0d59f2]"></div>
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-sm font-medium text-white line-clamp-1">Refactor Auth API</h3>
+<span class="material-symbols-outlined text-primary text-lg animate-spin" style="animation-duration: 3s;">progress_activity</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-primary/80 bg-primary/10 px-2 py-1 rounded">Backend</span>
+<span class="text-xs font-mono text-slate-300">00:24:15</span>
+</div>
+</div>
+<!-- Task Card 2 -->
+<div class="p-4 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/10 transition-all cursor-pointer group">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-neon-purple/50 rounded-l-xl group-hover:bg-neon-purple transition-colors"></div>
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors line-clamp-1">Design System Audit</h3>
+<button class="text-slate-500 hover:text-neon-purple transition-colors">
+<span class="material-symbols-outlined text-lg">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-slate-500">UI Kit</span>
+<span class="text-xs font-mono text-slate-500">00:00:00</span>
+</div>
+</div>
+<!-- Task Card 3 -->
+<div class="p-4 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/10 transition-all cursor-pointer group">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-neon-emerald/50 rounded-l-xl group-hover:bg-neon-emerald transition-colors"></div>
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors line-clamp-1">Client Meeting Notes</h3>
+<button class="text-slate-500 hover:text-neon-emerald transition-colors">
+<span class="material-symbols-outlined text-lg">play_arrow</span>
+</button>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-slate-500">Admin</span>
+<span class="text-xs font-mono text-slate-500">00:00:00</span>
+</div>
+</div>
+</div>
+</div>
+<!-- User Profile -->
+<div class="p-4 border-t border-white/5 bg-black/20">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full border border-white/10 object-cover" data-alt="User profile picture showing a woman" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwYrVKIDpqLAD76_9fzBGlODa8iL3ExVx-4yRjnodL7mwcA5seFPWF85gNVKoFQc03D_MnK_0M77w_ulEDjH8bOk9jMnpSSEPGfVw-Bt5PYXp_46CHhaKBrrRKVtWGf6-aA_JodbdIs1hz0czSEuWVPH3Er4iuovXVsEo2og_d0LRxZWaKLO9t2hI-vfd_vZym3ClqWxLHcDwuKkGAwLvlbcGkGnQO44wOhIMJsduVU4GfY7sMMlQZ5RfPMusGEyRwsoQETkMmeBYw"/>
+<div class="flex flex-col overflow-hidden">
+<span class="text-sm font-medium text-white truncate">Elena Weaver</span>
+<span class="text-xs text-slate-500 truncate">Pro Plan</span>
+</div>
+<button class="ml-auto text-slate-500 hover:text-white transition-colors">
+<span class="material-symbols-outlined">logout</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Main Content: The Tapestry -->
+<main class="flex-1 relative flex flex-col h-full overflow-hidden">
+<!-- Dynamic Background -->
+<div class="absolute inset-0 bg-background-dark z-0">
+<div class="absolute inset-0 bg-grid-pattern opacity-20"></div>
+<!-- Glows -->
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl mix-blend-screen animate-pulse"></div>
+<div class="absolute bottom-1/3 right-1/4 w-[500px] h-[500px] bg-neon-purple/5 rounded-full blur-3xl mix-blend-screen"></div>
+</div>
+<!-- Header / HUD -->
+<header class="relative z-10 w-full p-6 flex justify-between items-start pointer-events-none">
+<!-- Left Header: Breadcrumb/Title -->
+<div class="pointer-events-auto">
+<h2 class="text-3xl font-bold text-white tracking-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">Daily Weave</h2>
+<p class="text-slate-400 text-sm mt-1 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_5px_#22c55e]"></span>
+                    Constructing Generative Layer #042
+                </p>
+</div>
+<!-- Center HUD: Timer -->
+<div class="absolute left-1/2 -translate-x-1/2 top-6 pointer-events-auto">
+<div class="glass-panel rounded-full px-6 py-2 flex items-center gap-4 shadow-neon-blue animate-glow">
+<span class="material-symbols-outlined text-primary animate-spin">hourglass_top</span>
+<span class="text-3xl font-bold font-mono text-white tracking-widest tabular-nums">00:24:15</span>
+<div class="h-4 w-[1px] bg-white/20"></div>
+<span class="text-xs text-slate-300 font-medium uppercase tracking-wider">Focus Mode</span>
+</div>
+</div>
+<!-- Right Header: Actions -->
+<div class="flex items-center gap-3 pointer-events-auto">
+<button class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">fullscreen</span>
+</button>
+<button class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">share</span>
+</button>
+</div>
 </header>
-<main class="flex-1 relative w-full h-full overflow-hidden z-10 touch-none">
-<svg class="absolute inset-0 w-full h-full pointer-events-none z-0">
-<path class="connector-line" d="M180,300 C250,300 150,520 220,520" fill="none" stroke="#888"></path>
-<path class="connector-line" d="M220,520 C280,520 300,450 340,400" fill="none" stroke="#888" stroke-opacity="0.5"></path>
-<rect fill="#1c1c1e" height="18" rx="4" stroke="rgba(255,255,255,0.1)" stroke-width="0.5" width="90" x="185" y="383"></rect>
-<text fill="#ccc" font-family="Inter" font-size="9" letter-spacing="0.5" text-anchor="middle" x="230" y="396">CORRUPTION</text>
+<!-- Tapestry Canvas Area -->
+<div class="flex-1 relative z-0 flex items-center justify-center p-8">
+<!-- SVG Canvas Container -->
+<div class="w-full h-full relative" id="tapestry-container">
+<svg class="w-full h-full drop-shadow-[0_0_15px_rgba(13,89,242,0.4)]" preserveaspectratio="xMidYMid slice" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="grad1" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#0d59f2;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#bc13fe;stop-opacity:1"></stop>
+</lineargradient>
+<filter height="140%" id="glow" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="coloredBlur" stddeviation="4"></fegaussianblur>
+<femerge>
+<femergenode in="coloredBlur"></femergenode>
+<femergenode in="SourceGraphic"></femergenode>
+</femerge>
+</filter>
+</defs>
+<!-- Abstract Bezier Curves representing "Threads" -->
+<!-- Curve 1: Background flows -->
+<path d="M0,300 C200,100 600,500 800,300" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"></path>
+<path d="M0,320 C220,120 620,520 800,320" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"></path>
+<path d="M0,280 C180,80 580,480 800,280" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"></path>
+<!-- Curve 2: Completed Task (Neon Purple) -->
+<path class="animate-float" d="M100,500 C300,400 500,600 700,100" fill="none" filter="url(#glow)" stroke="#bc13fe" stroke-opacity="0.6" stroke-width="2" style="animation-delay: 0.5s;"></path>
+<!-- Curve 3: Completed Task (Neon Emerald) -->
+<path class="animate-float" d="M50,150 C250,50 450,450 750,250" fill="none" filter="url(#glow)" stroke="#0aff64" stroke-opacity="0.5" stroke-width="2" style="animation-delay: 1.5s;"></path>
+<!-- Curve 4: Active Task (Primary Blue - Pulsing) -->
+<path d="M0,600 C200,300 400,300 600,400" fill="none" filter="url(#glow)" stroke="url(#grad1)" stroke-linecap="round" stroke-width="4">
+<animate attributename="d" dur="10s" repeatcount="indefinite" values="M0,600 C200,300 400,300 600,400; M0,600 C250,350 350,250 600,400; M0,600 C200,300 400,300 600,400"></animate>
+</path>
+<!-- Nodes/Connection points -->
+<circle cx="200" cy="300" fill="#0d59f2" filter="url(#glow)" r="4"></circle>
+<circle cx="400" cy="300" fill="#0d59f2" filter="url(#glow)" r="3"></circle>
+<circle cx="600" cy="400" fill="#bc13fe" filter="url(#glow)" r="6"></circle>
 </svg>
-<div class="absolute top-[220px] left-6 w-64 glass-panel rounded-sm p-5 cursor-grab active:cursor-grabbing hover:border-white/30 transition-colors group">
-<div class="active-node-glow opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex flex-col gap-1">
-<span class="text-[10px] uppercase tracking-wider text-mono-text-secondary">Location</span>
-<h3 class="text-white font-serif font-normal text-xl leading-tight italic">The Obsidian Spire</h3>
 </div>
-<span class="material-symbols-outlined text-mono-text-secondary text-base opacity-50">castle</span>
+<!-- Bottom controls over canvas -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4">
+<button class="glass-panel px-6 py-3 rounded-xl text-white font-medium hover:bg-white/10 transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">pause</span>
+                    Pause Thread
+                </button>
+<button class="bg-primary hover:bg-blue-600 text-white px-8 py-3 rounded-xl font-bold tracking-wide shadow-neon-blue transition-all hover:scale-105 flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">check</span>
+                    Complete Task
+                </button>
 </div>
-<div class="h-20 w-full bg-black/40 mb-4 overflow-hidden relative border border-white/5 grayscale hover:grayscale-0 transition-all duration-500">
-<img alt="Dark gothic spire silhouette against a purple night sky" class="w-full h-full object-cover opacity-60 group-hover:opacity-90 transition-opacity" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAByVTR-yxgCClyixotMUZlPor2O-lqoFPHuXmgVjWa4bFIy_XOXtFuDFgEpSxw9jT2LbYlAUdQ6_jrnu2IC7WYOEozccyXXobBTeyyixE_B9_SnkRIGd1IXmMVOVLZhrGxZMDqisvQxGzBcYenfCND1earVxqjOC5rYdJ96dVnhzBlMHchYwLidtYINofq5wxl9RBCCETqyug6U5ioV2hLz-xhcfr1b-_6WXJvMU-9P5k20l5aAECVQpD1NoTgoSqzCsTve9ON1cA"/>
-</div>
-<div class="border-t border-white/10 pt-3 mt-1 flex justify-between items-center">
-<span class="text-[10px] text-mono-text-secondary">Magical Focus Point</span>
-<div class="w-1.5 h-1.5 rounded-full bg-white/20"></div>
-</div>
-</div>
-<div class="absolute top-[480px] left-1/2 -translate-x-1/2 w-72 glass-panel rounded-sm p-6 cursor-grab active:cursor-grabbing hover:border-white/40 transition-colors group z-20">
-<div class="active-node-glow opacity-100"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex flex-col gap-1">
-<span class="text-[10px] uppercase tracking-wider text-mono-text-secondary">Territory</span>
-<h3 class="text-white font-serif font-semibold text-2xl leading-tight">Whispering Woods</h3>
-</div>
-<div class="w-6 h-6 border border-white/20 flex items-center justify-center text-white/70 rounded-full">
-<span class="material-symbols-outlined text-sm">forest</span>
-</div>
-</div>
-<p class="text-sm font-serif italic text-mono-text-secondary mb-5 leading-relaxed border-l-2 border-white/20 pl-3">
-            "Home of the unseen fae. The trees themselves seem to shift when not observed directly."
-        </p>
-<div class="flex items-center justify-between pt-2 border-t border-white/10">
-<div class="flex -space-x-3 opacity-70 grayscale group-hover:grayscale-0 transition-all">
-<div class="w-6 h-6 rounded-full bg-gray-600 border border-mono-bg"></div>
-<div class="w-6 h-6 rounded-full bg-gray-500 border border-mono-bg"></div>
-<div class="w-6 h-6 rounded-full bg-gray-800 border border-mono-bg flex items-center justify-center text-[8px] text-white">+3</div>
-</div>
-<button class="text-[10px] uppercase tracking-widest text-white hover:text-white/70 transition-colors border border-white/20 px-3 py-1 rounded-full hover:bg-white/5">
-                Inspect
-            </button>
-</div>
-</div>
-<div class="absolute top-[350px] left-[320px] w-48 glass-panel rounded-sm p-4 opacity-40 hover:opacity-100 transition-opacity scale-95 border-dashed border-white/20">
-<div class="flex items-center justify-between mb-2">
-<h4 class="text-slate-200 font-serif text-lg italic">Sunken Grotto</h4>
-<span class="material-symbols-outlined text-xs text-mono-text-secondary">water_drop</span>
-</div>
-<div class="h-[1px] w-full bg-white/10 mt-2 mb-2">
-<div class="h-full bg-white w-1/3"></div>
-</div>
-<p class="text-[9px] uppercase tracking-widest text-mono-text-secondary text-right">Draft</p>
 </div>
 </main>
-<div class="absolute bottom-10 right-8 z-50 flex flex-col items-end gap-4 group">
-<div class="flex flex-col gap-3 items-end transition-all duration-300 opacity-0 translate-y-4 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto mb-2">
-<button class="w-10 h-10 glass-panel rounded-full flex items-center justify-center text-mono-text-secondary hover:text-white hover:border-white transition-all shadow-lg" title="Add Node">
-<span class="material-symbols-outlined text-lg">add</span>
-</button>
-<button class="w-10 h-10 glass-panel rounded-full flex items-center justify-center text-mono-text-secondary hover:text-white hover:border-white transition-all shadow-lg" title="Search">
-<span class="material-symbols-outlined text-lg">search</span>
-</button>
-<button class="w-10 h-10 glass-panel rounded-full flex items-center justify-center text-mono-text-secondary hover:text-white hover:border-white transition-all shadow-lg" title="Zoom">
-<span class="material-symbols-outlined text-lg">center_focus_strong</span>
-</button>
+<!-- Right Sidebar: Stats Panel -->
+<aside class="w-72 h-full glass-panel-heavy border-l border-white/5 z-20 shrink-0 flex flex-col p-6 gap-6">
+<!-- Stats Header -->
+<div class="flex items-center justify-between pb-4 border-b border-white/5">
+<h3 class="text-sm font-semibold text-slate-400 uppercase tracking-widest">Loom Stats</h3>
+<span class="material-symbols-outlined text-slate-500">bar_chart</span>
 </div>
-<button class="w-14 h-14 bg-white text-mono-bg rounded-full shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(255,255,255,0.2)] flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50">
-<span class="material-symbols-outlined text-2xl group-hover:rotate-90 transition-transform duration-300">more_horiz</span>
-</button>
+<!-- Big Number Stats -->
+<div class="grid grid-cols-1 gap-4">
+<div class="bg-white/5 rounded-xl p-4 border border-white/5 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-4xl text-primary">timelapse</span>
 </div>
-<div class="absolute bottom-0 w-full z-40 flex justify-center pb-4 pointer-events-none">
-<div class="flex gap-1.5 pointer-events-auto glass-panel px-3 py-1.5 rounded-full border border-white/10">
-<div class="w-1.5 h-1.5 bg-white rounded-full"></div>
-<div class="w-1.5 h-1.5 bg-white/20 rounded-full hover:bg-white/50 transition-colors cursor-pointer"></div>
-<div class="w-1.5 h-1.5 bg-white/20 rounded-full hover:bg-white/50 transition-colors cursor-pointer"></div>
+<p class="text-slate-400 text-xs font-medium mb-1">Time Woven</p>
+<h4 class="text-2xl font-bold text-white font-mono">4.5<span class="text-base text-slate-500 ml-1">hrs</span></h4>
+<div class="w-full bg-white/10 h-1 mt-3 rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[70%]" style="box-shadow: 0 0 8px #0d59f2;"></div>
 </div>
 </div>
-
+<div class="bg-white/5 rounded-xl p-4 border border-white/5 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-4xl text-neon-purple">gesture</span>
+</div>
+<p class="text-slate-400 text-xs font-medium mb-1">Threads Completed</p>
+<h4 class="text-2xl font-bold text-white font-mono">6<span class="text-base text-slate-500 ml-1">/ 8</span></h4>
+<div class="w-full bg-white/10 h-1 mt-3 rounded-full overflow-hidden">
+<div class="h-full bg-neon-purple w-[75%]" style="box-shadow: 0 0 8px #bc13fe;"></div>
+</div>
+</div>
+</div>
+<!-- Mini-Map / History -->
+<div class="flex-1 flex flex-col">
+<h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">Recent Tapestries</h3>
+<div class="flex flex-col gap-3">
+<!-- Yesterday -->
+<div class="group flex gap-3 items-center p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
+<div class="w-12 h-12 rounded bg-black/50 border border-white/10 flex items-center justify-center overflow-hidden relative">
+<div class="absolute inset-0 bg-gradient-to-tr from-primary/20 to-neon-cyan/20 opacity-50"></div>
+<svg class="w-8 h-8 text-primary opacity-50" viewbox="0 0 24 24"><path d="M2,12 C6,2 18,22 22,12" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-medium text-slate-300 group-hover:text-white">Yesterday</span>
+<span class="text-xs text-slate-500">8.2 hrs â¢ 12 Threads</span>
+</div>
+</div>
+<!-- 2 Days Ago -->
+<div class="group flex gap-3 items-center p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
+<div class="w-12 h-12 rounded bg-black/50 border border-white/10 flex items-center justify-center overflow-hidden relative">
+<div class="absolute inset-0 bg-gradient-to-tr from-neon-purple/20 to-neon-emerald/20 opacity-50"></div>
+<svg class="w-8 h-8 text-neon-purple opacity-50" viewbox="0 0 24 24"><path d="M2,18 C8,18 10,6 22,6" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-medium text-slate-300 group-hover:text-white">Oct 24</span>
+<span class="text-xs text-slate-500">6.5 hrs â¢ 9 Threads</span>
+</div>
+</div>
+<!-- 3 Days Ago -->
+<div class="group flex gap-3 items-center p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
+<div class="w-12 h-12 rounded bg-black/50 border border-white/10 flex items-center justify-center overflow-hidden relative">
+<div class="absolute inset-0 bg-gradient-to-tr from-neon-emerald/20 to-primary/20 opacity-50"></div>
+<svg class="w-8 h-8 text-neon-emerald opacity-50" viewbox="0 0 24 24"><path d="M2,8 Q12,20 22,8" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-medium text-slate-300 group-hover:text-white">Oct 23</span>
+<span class="text-xs text-slate-500">5.1 hrs â¢ 5 Threads</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Export Action -->
+<div class="mt-auto">
+<button class="w-full py-3 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 hover:border-primary/50 hover:shadow-neon-blue transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-lg">download</span>
+<span class="font-medium text-sm">Export Tapestry</span>
+</button>
+</div>
+</aside>
 </body></html>

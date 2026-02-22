@@ -2,166 +2,243 @@
 <html class="dark" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Chronos Canvas: Monastic Minimal Variant</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<title>ChronoLoom Dashboard: Immersive Canvas</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
+<script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "mono-bg": "#1c1c1e",
-                        "mono-surface": "#2c2c2e",
-                        "mono-border": "rgba(255, 255, 255, 0.2)",
-                        "mono-text-primary": "#f2f2f7",
-                        "mono-text-secondary": "#aeaeb2",
+                        "sunset-dark": "#0f0518", // Deep blue/purple background
+                        "sunset-orange": "#ff6b35",
+                        "sunset-pink": "#f72585",
+                        "sunset-blue": "#4361ee",
+                        "sunset-cyan": "#4cc9f0",
+                        "glass-surface": "rgba(20, 10, 30, 0.45)",
+                        "glass-border": "rgba(255, 255, 255, 0.1)",
                     },
                     fontFamily: {
-                        serif: ["Playfair Display", "serif"],
-                        sans: ["Inter", "sans-serif"],
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "sans": ["Space Grotesk", "sans-serif"],
                     },
-                    backgroundImage: {
-                        'soft-gradient': "radial-gradient(circle at center, rgba(255,255,255,0.08) 0%, transparent 70%)",
+                    boxShadow: {
+                        'neon-orange': '0 0 10px rgba(255, 107, 53, 0.5), 0 0 20px rgba(255, 107, 53, 0.3)',
+                        'neon-pink': '0 0 10px rgba(247, 37, 133, 0.5), 0 0 20px rgba(247, 37, 133, 0.3)',
+                        'neon-blue': '0 0 10px rgba(67, 97, 238, 0.5), 0 0 20px rgba(67, 97, 238, 0.3)',
+                        'glass-float': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
                     }
                 },
             },
         }
     </script>
 <style>
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        ::-webkit-scrollbar-track {
+            background: transparent; 
         }
-        .glass-panel {
-            background: rgba(30, 30, 32, 0.85);backdrop-filter: blur(16px);
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2); 
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.3); 
+        }
+        .glass-widget {
+            background: var(--glass-surface);
+            backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.15);box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
         }
-        .active-node-glow {
-            position: absolute;
-            z-index: -1;
-            width: 140%;
-            height: 140%;
-            top: -20%;
-            left: -20%;
-            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0) 60%);
-            pointer-events: none;
-        }.connector-line {
-            stroke-dasharray: 2, 4;stroke-width: 0.8px;}
-    </style>
-<style>
-        body {
-          min-height: max(884px, 100dvh);
+        .animate-float-slow {
+            animation: float 8s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: float 7s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }.progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
         }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  </head>
-<body class="bg-mono-bg text-mono-text-primary font-sans h-screen w-full overflow-hidden flex flex-col relative antialiased selection:bg-white selection:text-mono-bg">
-<header class="absolute top-0 left-0 right-0 z-50 pt-12 pb-4 px-6 flex justify-between items-center bg-gradient-to-b from-mono-bg/90 to-transparent">
-<div class="flex items-center gap-3 text-mono-text-secondary">
-<span class="material-symbols-outlined text-sm opacity-70">menu_book</span>
-<div class="flex items-center gap-2 text-xs tracking-widest uppercase font-medium">
-<span class="opacity-50">Eldoria</span>
-<span class="opacity-30">/</span>
-<span class="opacity-50">Fractured Lands</span>
-<span class="opacity-30">/</span>
-<span class="text-white border-b border-white/20 pb-0.5">Whispering Woods</span>
-</div>
-</div>
-<button class="w-8 h-8 flex items-center justify-center rounded-full border border-mono-border hover:bg-white/5 transition-colors text-mono-text-primary">
-<span class="material-symbols-outlined text-sm">settings</span>
-</button>
-</header>
-<main class="flex-1 relative w-full h-full overflow-hidden z-10 touch-none">
-<svg class="absolute inset-0 w-full h-full pointer-events-none z-0">
-<path class="connector-line" d="M180,300 C250,300 150,520 220,520" fill="none" stroke="#888"></path>
-<path class="connector-line" d="M220,520 C280,520 300,450 340,400" fill="none" stroke="#888" stroke-opacity="0.5"></path>
-<rect fill="#1c1c1e" height="18" rx="4" stroke="rgba(255,255,255,0.1)" stroke-width="0.5" width="90" x="185" y="383"></rect>
-<text fill="#ccc" font-family="Inter" font-size="9" letter-spacing="0.5" text-anchor="middle" x="230" y="396">CORRUPTION</text>
+</head>
+<body class="bg-sunset-dark text-slate-100 font-display antialiased overflow-hidden h-screen w-full relative">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-sunset-blue/20 via-sunset-dark to-sunset-dark"></div>
+<div class="absolute bottom-0 left-0 w-full h-1/2 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-sunset-pink/10 to-transparent"></div>
+<svg class="w-full h-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="gradSunset" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#ff6b35;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#f72585;stop-opacity:1"></stop>
+</linearGradient>
+<filter height="140%" id="glow-strong" width="140%" x="-20%" y="-20%">
+<feGaussianBlur result="coloredBlur" stdDeviation="6"></feGaussianBlur>
+<feMerge>
+<feMergeNode in="coloredBlur"></feMergeNode>
+<feMergeNode in="SourceGraphic"></feMergeNode>
+</feMerge>
+</filter>
+</defs>
+<path d="M-100,600 C200,300 800,900 1300,400" fill="none" stroke="rgba(67, 97, 238, 0.1)" stroke-width="1"></path>
+<path d="M-100,650 C300,200 700,950 1300,450" fill="none" stroke="rgba(67, 97, 238, 0.1)" stroke-width="1"></path>
+<path class="animate-float-slow" d="M100,700 C400,500 600,800 1100,200" fill="none" filter="url(#glow-strong)" stroke="#4361ee" stroke-opacity="0.6" stroke-width="3"></path>
+<path class="animate-float-delayed" d="M50,300 C350,100 750,550 1150,350" fill="none" filter="url(#glow-strong)" stroke="#4cc9f0" stroke-opacity="0.5" stroke-width="3"></path>
+<path d="M0,800 C300,500 600,500 900,600" fill="none" filter="url(#glow-strong)" stroke="url(#gradSunset)" stroke-linecap="round" stroke-width="6">
+<animate attributeName="d" dur="12s" repeatCount="indefinite" values="M0,800 C300,500 600,500 900,600; M0,800 C350,550 550,450 900,600; M0,800 C300,500 600,500 900,600"></animate>
+</path>
+<circle cx="300" cy="500" fill="#ff6b35" filter="url(#glow-strong)" r="6">
+<animate attributeName="cy" dur="12s" repeatCount="indefinite" values="500; 550; 500"></animate>
+</circle>
+<circle cx="600" cy="500" fill="#f72585" filter="url(#glow-strong)" r="4">
+<animate attributeName="cy" dur="12s" repeatCount="indefinite" values="500; 450; 500"></animate>
+</circle>
 </svg>
-<div class="absolute top-[220px] left-6 w-64 glass-panel rounded-sm p-5 cursor-grab active:cursor-grabbing hover:border-white/30 transition-colors group">
-<div class="active-node-glow opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex flex-col gap-1">
-<span class="text-[10px] uppercase tracking-wider text-mono-text-secondary">Location</span>
-<h3 class="text-white font-serif font-normal text-xl leading-tight italic">The Obsidian Spire</h3>
 </div>
-<span class="material-symbols-outlined text-mono-text-secondary text-base opacity-50">castle</span>
+<div class="relative z-10 w-full h-full p-6 grid grid-cols-12 grid-rows-12 gap-6 pointer-events-none">
+<div class="col-span-3 row-span-2 pointer-events-auto">
+<div class="glass-widget rounded-2xl p-4 flex items-center gap-4 shadow-glass-float hover:bg-white/5 transition-colors">
+<div class="bg-gradient-to-br from-sunset-orange to-sunset-pink w-12 h-12 rounded-xl flex items-center justify-center shadow-neon-pink">
+<span class="material-symbols-outlined text-white">all_inclusive</span>
 </div>
-<div class="h-20 w-full bg-black/40 mb-4 overflow-hidden relative border border-white/5 grayscale hover:grayscale-0 transition-all duration-500">
-<img alt="Dark gothic spire silhouette against a purple night sky" class="w-full h-full object-cover opacity-60 group-hover:opacity-90 transition-opacity" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAByVTR-yxgCClyixotMUZlPor2O-lqoFPHuXmgVjWa4bFIy_XOXtFuDFgEpSxw9jT2LbYlAUdQ6_jrnu2IC7WYOEozccyXXobBTeyyixE_B9_SnkRIGd1IXmMVOVLZhrGxZMDqisvQxGzBcYenfCND1earVxqjOC5rYdJ96dVnhzBlMHchYwLidtYINofq5wxl9RBCCETqyug6U5ioV2hLz-xhcfr1b-_6WXJvMU-9P5k20l5aAECVQpD1NoTgoSqzCsTve9ON1cA"/>
-</div>
-<div class="border-t border-white/10 pt-3 mt-1 flex justify-between items-center">
-<span class="text-[10px] text-mono-text-secondary">Magical Focus Point</span>
-<div class="w-1.5 h-1.5 rounded-full bg-white/20"></div>
+<div>
+<h1 class="text-white font-bold tracking-tight text-lg">ChronoLoom</h1>
+<div class="flex gap-4 text-xs text-slate-400 mt-1">
+<a class="hover:text-sunset-cyan transition-colors" href="#">Dashboard</a>
+<a class="hover:text-sunset-cyan transition-colors" href="#">Archive</a>
 </div>
 </div>
-<div class="absolute top-[480px] left-1/2 -translate-x-1/2 w-72 glass-panel rounded-sm p-6 cursor-grab active:cursor-grabbing hover:border-white/40 transition-colors group z-20">
-<div class="active-node-glow opacity-100"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex flex-col gap-1">
-<span class="text-[10px] uppercase tracking-wider text-mono-text-secondary">Territory</span>
-<h3 class="text-white font-serif font-semibold text-2xl leading-tight">Whispering Woods</h3>
-</div>
-<div class="w-6 h-6 border border-white/20 flex items-center justify-center text-white/70 rounded-full">
-<span class="material-symbols-outlined text-sm">forest</span>
 </div>
 </div>
-<p class="text-sm font-serif italic text-mono-text-secondary mb-5 leading-relaxed border-l-2 border-white/20 pl-3">
-            "Home of the unseen fae. The trees themselves seem to shift when not observed directly."
-        </p>
-<div class="flex items-center justify-between pt-2 border-t border-white/10">
-<div class="flex -space-x-3 opacity-70 grayscale group-hover:grayscale-0 transition-all">
-<div class="w-6 h-6 rounded-full bg-gray-600 border border-mono-bg"></div>
-<div class="w-6 h-6 rounded-full bg-gray-500 border border-mono-bg"></div>
-<div class="w-6 h-6 rounded-full bg-gray-800 border border-mono-bg flex items-center justify-center text-[8px] text-white">+3</div>
-</div>
-<button class="text-[10px] uppercase tracking-widest text-white hover:text-white/70 transition-colors border border-white/20 px-3 py-1 rounded-full hover:bg-white/5">
-                Inspect
-            </button>
+<div class="col-start-11 col-span-2 row-span-2 flex justify-end pointer-events-auto">
+<div class="glass-widget rounded-full p-2 pr-6 flex items-center gap-3 shadow-glass-float relative group">
+<div class="relative w-14 h-14">
+<svg class="w-full h-full transform -rotate-90">
+<circle cx="28" cy="28" fill="none" r="22" stroke="rgba(255,255,255,0.1)" stroke-width="4"></circle>
+<circle class="progress-ring__circle" cx="28" cy="28" fill="none" r="22" stroke="#ff6b35" stroke-dasharray="138" stroke-dashoffset="35" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-sunset-orange text-xl animate-pulse">play_arrow</span>
 </div>
 </div>
-<div class="absolute top-[350px] left-[320px] w-48 glass-panel rounded-sm p-4 opacity-40 hover:opacity-100 transition-opacity scale-95 border-dashed border-white/20">
-<div class="flex items-center justify-between mb-2">
-<h4 class="text-slate-200 font-serif text-lg italic">Sunken Grotto</h4>
-<span class="material-symbols-outlined text-xs text-mono-text-secondary">water_drop</span>
+<div class="flex flex-col">
+<span class="text-2xl font-mono font-bold text-white tracking-widest leading-none">24:15</span>
+<span class="text-[10px] text-sunset-pink uppercase font-bold tracking-widest mt-1">Focusing</span>
 </div>
-<div class="h-[1px] w-full bg-white/10 mt-2 mb-2">
-<div class="h-full bg-white w-1/3"></div>
+<div class="absolute inset-0 rounded-full border border-sunset-orange/30 opacity-0 group-hover:opacity-100 transition-opacity"></div>
 </div>
-<p class="text-[9px] uppercase tracking-widest text-mono-text-secondary text-right">Draft</p>
 </div>
-</main>
-<div class="absolute bottom-10 right-8 z-50 flex flex-col items-end gap-4 group">
-<div class="flex flex-col gap-3 items-end transition-all duration-300 opacity-0 translate-y-4 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto mb-2">
-<button class="w-10 h-10 glass-panel rounded-full flex items-center justify-center text-mono-text-secondary hover:text-white hover:border-white transition-all shadow-lg" title="Add Node">
-<span class="material-symbols-outlined text-lg">add</span>
-</button>
-<button class="w-10 h-10 glass-panel rounded-full flex items-center justify-center text-mono-text-secondary hover:text-white hover:border-white transition-all shadow-lg" title="Search">
-<span class="material-symbols-outlined text-lg">search</span>
-</button>
-<button class="w-10 h-10 glass-panel rounded-full flex items-center justify-center text-mono-text-secondary hover:text-white hover:border-white transition-all shadow-lg" title="Zoom">
-<span class="material-symbols-outlined text-lg">center_focus_strong</span>
+<div class="col-span-3 row-start-3 row-span-7 pointer-events-auto flex flex-col gap-4">
+<div class="glass-widget rounded-2xl p-5 h-full flex flex-col shadow-glass-float">
+<div class="flex items-center justify-between mb-6">
+<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Active Threads</h3>
+<button class="text-slate-500 hover:text-white transition-colors"><span class="material-symbols-outlined text-lg">sort</span></button>
+</div>
+<div class="flex-1 overflow-y-auto space-y-3 pr-1">
+<div class="group relative p-4 rounded-xl bg-white/5 border border-sunset-orange/30 overflow-hidden cursor-pointer hover:bg-white/10 transition-all">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-sunset-orange to-sunset-pink"></div>
+<div class="flex justify-between items-start">
+<div>
+<h4 class="text-white font-medium text-sm mb-1 group-hover:text-sunset-orange transition-colors">Refactor Auth API</h4>
+<span class="text-[10px] text-slate-400 bg-white/5 px-2 py-0.5 rounded-full">Backend</span>
+</div>
+<span class="material-symbols-outlined text-sunset-orange text-lg animate-spin">sync</span>
+</div>
+</div>
+<div class="group relative p-4 rounded-xl bg-transparent border border-white/5 hover:border-white/20 cursor-pointer hover:bg-white/5 transition-all">
+<div class="flex justify-between items-start">
+<div>
+<h4 class="text-slate-300 font-medium text-sm mb-1 group-hover:text-white transition-colors">Design System Audit</h4>
+<span class="text-[10px] text-slate-500 border border-slate-700 px-2 py-0.5 rounded-full">UI Kit</span>
+</div>
+<button class="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-sunset-cyan">
+<span class="material-symbols-outlined text-lg">play_circle</span>
 </button>
 </div>
-<button class="w-14 h-14 bg-white text-mono-bg rounded-full shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(255,255,255,0.2)] flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50">
-<span class="material-symbols-outlined text-2xl group-hover:rotate-90 transition-transform duration-300">more_horiz</span>
+</div>
+<div class="group relative p-4 rounded-xl bg-transparent border border-white/5 hover:border-white/20 cursor-pointer hover:bg-white/5 transition-all">
+<div class="flex justify-between items-start">
+<div>
+<h4 class="text-slate-300 font-medium text-sm mb-1 group-hover:text-white transition-colors">Client Meeting Notes</h4>
+<span class="text-[10px] text-slate-500 border border-slate-700 px-2 py-0.5 rounded-full">Admin</span>
+</div>
+<button class="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-sunset-cyan">
+<span class="material-symbols-outlined text-lg">play_circle</span>
 </button>
 </div>
-<div class="absolute bottom-0 w-full z-40 flex justify-center pb-4 pointer-events-none">
-<div class="flex gap-1.5 pointer-events-auto glass-panel px-3 py-1.5 rounded-full border border-white/10">
-<div class="w-1.5 h-1.5 bg-white rounded-full"></div>
-<div class="w-1.5 h-1.5 bg-white/20 rounded-full hover:bg-white/50 transition-colors cursor-pointer"></div>
-<div class="w-1.5 h-1.5 bg-white/20 rounded-full hover:bg-white/50 transition-colors cursor-pointer"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-start-10 col-span-3 row-start-3 row-span-5 pointer-events-auto">
+<div class="glass-widget rounded-2xl p-5 h-full flex flex-col gap-6 shadow-glass-float">
+<div class="flex items-center gap-3 pb-4 border-b border-white/5">
+<img class="w-10 h-10 rounded-full border-2 border-sunset-blue/50 object-cover" data-alt="User profile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwYrVKIDpqLAD76_9fzBGlODa8iL3ExVx-4yRjnodL7mwcA5seFPWF85gNVKoFQc03D_MnK_0M77w_ulEDjH8bOk9jMnpSSEPGfVw-Bt5PYXp_46CHhaKBrrRKVtWGf6-aA_JodbdIs1hz0czSEuWVPH3Er4iuovXVsEo2og_d0LRxZWaKLO9t2hI-vfd_vZym3ClqWxLHcDwuKkGAwLvlbcGkGnQO44wOhIMJsduVU4GfY7sMMlQZ5RfPMusGEyRwsoQETkMmeBYw"/>
+<div>
+<div class="text-sm font-bold text-white">Elena Weaver</div>
+<div class="text-xs text-sunset-cyan">Level 12 Architect</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3 rounded-xl bg-white/5 border border-white/5 text-center group hover:border-sunset-pink/30 transition-colors">
+<span class="material-symbols-outlined text-sunset-pink mb-1 group-hover:scale-110 transition-transform">schedule</span>
+<div class="text-xl font-bold text-white">4.5h</div>
+<div class="text-[10px] text-slate-400 uppercase">Woven</div>
+</div>
+<div class="p-3 rounded-xl bg-white/5 border border-white/5 text-center group hover:border-sunset-blue/30 transition-colors">
+<span class="material-symbols-outlined text-sunset-blue mb-1 group-hover:scale-110 transition-transform">polyline</span>
+<div class="text-xl font-bold text-white">6</div>
+<div class="text-[10px] text-slate-400 uppercase">Threads</div>
+</div>
+</div>
+<div class="flex-1 flex flex-col justify-end">
+<div class="text-xs text-slate-500 mb-2">Weekly Velocity</div>
+<div class="flex items-end justify-between h-16 gap-2">
+<div class="w-full bg-white/10 rounded-t-sm h-[40%] hover:bg-sunset-blue/50 transition-colors"></div>
+<div class="w-full bg-white/10 rounded-t-sm h-[60%] hover:bg-sunset-blue/50 transition-colors"></div>
+<div class="w-full bg-sunset-orange rounded-t-sm h-[80%] shadow-[0_0_10px_#ff6b35]"></div>
+<div class="w-full bg-white/10 rounded-t-sm h-[50%] hover:bg-sunset-blue/50 transition-colors"></div>
+<div class="w-full bg-white/10 rounded-t-sm h-[30%] hover:bg-sunset-blue/50 transition-colors"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-start-4 col-span-6 row-start-11 row-span-2 flex items-end justify-center pb-6 pointer-events-auto">
+<div class="w-full max-w-2xl">
+<div class="glass-widget rounded-full p-1 pl-6 pr-2 flex items-center shadow-glass-float ring-1 ring-white/10 focus-within:ring-sunset-cyan/50 transition-all transform focus-within:-translate-y-1">
+<span class="text-sunset-cyan mr-3 font-mono text-lg">&gt;</span>
+<input class="bg-transparent border-none focus:ring-0 text-white placeholder-slate-500 w-full h-12 text-lg font-medium" placeholder="Type a new task or command..." type="text"/>
+<div class="flex gap-2">
+<button class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-lg">mic</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-sunset-blue hover:bg-blue-500 flex items-center justify-center text-white shadow-neon-blue transition-all hover:scale-105">
+<span class="material-symbols-outlined">subdirectory_arrow_left</span>
+</button>
+</div>
+</div>
+<div class="text-center mt-3 opacity-60">
+<span class="text-[10px] text-slate-400 tracking-widest uppercase">Press <span class="bg-white/10 px-1 rounded text-white">âK</span> for actions</span>
+</div>
+</div>
+</div>
+<div class="col-start-11 col-span-2 row-start-11 row-span-2 flex items-end justify-end pb-6 pointer-events-auto">
+<button class="glass-widget px-5 py-3 rounded-xl flex items-center gap-2 text-white hover:bg-white/10 transition-colors border-sunset-pink/20 hover:border-sunset-pink/50 group">
+<span class="text-sm font-medium">Complete</span>
+<span class="material-symbols-outlined text-sunset-pink group-hover:scale-110 transition-transform">check_circle</span>
+</button>
 </div>
 </div>
 

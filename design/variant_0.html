@@ -2,272 +2,279 @@
 <html class="dark" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Chronos Canvas: Cyber HUD Variant</title>
+<title>ChronoLoom Dashboard: Split-Focus Variant</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
+<script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        primary: "#00f0ff",secondary: "#bd00ff","background-dark": "#000000","surface-dark": "#0a0a0a",
-                        "grid-line": "#1a1a2e",
+                        "primary": "#7c3aed", // Electric Violet as requested
+                        "primary-glow": "#8b5cf6",
+                        "background-dark": "#050508", // Obsidian
+                        "surface-dark": "#0a0a0f",
+                        "surface-light": "#12121a",
                     },
                     fontFamily: {
-                        display: ["Space Grotesk", "sans-serif"],
-                        mono: ["JetBrains Mono", "monospace"],
-                        body: ["Space Grotesk", "sans-serif"],
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "sans": ["Space Grotesk", "sans-serif"],
                     },
-                    backgroundImage: {
-                        'grid-pattern': "linear-gradient(to right, #2a2a40 1px, transparent 1px), linear-gradient(to bottom, #2a2a40 1px, transparent 1px)",
-                    },
-                    animation: {
-                        'flow': 'flow 20s linear infinite',
-                        'pulse-glow': 'pulse-glow 3s infinite',
-                    },
-                    keyframes: {
-                        flow: {
-                            '0%': { strokeDashoffset: '100' },
-                            '100%': { strokeDashoffset: '0' },
-                        },
-                        'pulse-glow': {
-                            '0%, 100%': { boxShadow: '0 0 5px #00f0ff, 0 0 10px #00f0ff' },
-                            '50%': { boxShadow: '0 0 2px #00f0ff, 0 0 5px #00f0ff' },
-                        }
+                    boxShadow: {
+                        'neon-violet': '0 0 10px rgba(124, 58, 237, 0.5), 0 0 25px rgba(124, 58, 237, 0.25)',
+                        'neon-intense': '0 0 15px rgba(124, 58, 237, 0.8), 0 0 35px rgba(124, 58, 237, 0.4)',
                     }
                 },
             },
         }
     </script>
 <style>
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }.cyber-panel {
-            background: rgba(0, 0, 0, 0.85);
-            border: 1px solid #00f0ff;
-            box-shadow: 0 0 8px rgba(0, 240, 255, 0.2), inset 0 0 20px rgba(0, 240, 255, 0.05);
-            backdrop-filter: blur(4px);
+        ::-webkit-scrollbar-track {
+            background: #050508; 
         }
-        .cyber-panel-secondary {
-            background: rgba(0, 0, 0, 0.85);
-            border: 1px solid #bd00ff;
-            box-shadow: 0 0 8px rgba(189, 0, 255, 0.2), inset 0 0 20px rgba(189, 0, 255, 0.05);
-            backdrop-filter: blur(4px);
+        ::-webkit-scrollbar-thumb {
+            background: #282e39; 
+            border-radius: 2px;
         }
-        .infinite-grid {
-            background-size: 60px 60px;mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
-            -webkit-mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7c3aed; 
         }
-        .corner-accent {
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            border-style: solid;
-            border-color: #00f0ff;
-            border-width: 0;
-            pointer-events: none;
+        .glass-panel {
+            background: rgba(10, 10, 15, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
         }
-        .corner-tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
-        .corner-tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
-        .corner-bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
-        .corner-br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
-        .flowing-dash {
-            stroke-dasharray: 10, 10;
-            animation: flow 1s linear infinite;
+        .glass-panel-heavy {
+            background: rgba(5, 5, 8, 0.95);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-right: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, #1f2937 1px, transparent 1px),
+                              linear-gradient(to bottom, #1f2937 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: linear-gradient(to top, black 20%, transparent 90%);
+        }
+        @keyframes float-vertical {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float-vertical 8s ease-in-out infinite;
+        }
+        @keyframes pulse-border {
+            0% { border-color: rgba(124, 58, 237, 0.3); box-shadow: 0 0 0 rgba(124, 58, 237, 0); }
+            50% { border-color: rgba(124, 58, 237, 0.8); box-shadow: 0 0 15px rgba(124, 58, 237, 0.3); }
+            100% { border-color: rgba(124, 58, 237, 0.3); box-shadow: 0 0 0 rgba(124, 58, 237, 0); }
+        }
+        .animate-pulse-border {
+            animation: pulse-border 3s infinite;
         }
     </style>
-<style>
-        body {
-            min-height: max(884px, 100dvh);
-        }
-    </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  </head>
-<body class="bg-background-dark text-slate-100 font-display h-screen w-full overflow-hidden flex flex-col relative selection:bg-primary selection:text-black">
-<div class="absolute inset-0 z-0 pointer-events-none opacity-40 infinite-grid bg-grid-pattern shadow-[inset_0_0_100px_rgba(0,0,0,1)]"></div>
-<div class="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_50%_50%,rgba(0,240,255,0.03),transparent_70%)]"></div>
-<header class="absolute top-0 left-0 right-0 z-50 pt-12 pb-4 px-4 flex justify-between items-center bg-gradient-to-b from-black/90 to-transparent">
-<div class="flex items-center gap-0 cyber-panel rounded-none px-2 py-1 clip-path-polygon">
-<div class="flex items-center gap-2 px-2 border-r border-primary/30 h-full">
-<span class="material-symbols-outlined text-primary text-sm">terminal</span>
-</div>
-<div class="flex items-center gap-1 px-3 font-mono text-[10px] tracking-widest uppercase">
-<span class="text-slate-500">SYS</span>
-<span class="text-primary">&gt;</span>
-<button class="text-slate-300 hover:text-primary transition-colors">ELDORIA</button>
-<span class="text-primary">&gt;</span>
-<button class="text-slate-300 hover:text-primary transition-colors">SEC_01</button>
-<span class="text-primary">&gt;</span>
-<span class="text-white font-bold drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]">WHISPERING_WOODS</span>
+</head>
+<body class="bg-background-dark text-slate-200 font-display antialiased overflow-hidden h-screen flex w-full">
+<nav class="w-16 h-full flex flex-col items-center py-6 gap-6 glass-panel-heavy z-50 shrink-0 border-r border-white/5">
+<div class="mb-4">
+<div class="bg-primary aspect-square rounded-xl size-10 flex items-center justify-center shadow-neon-violet">
+<span class="material-symbols-outlined text-white text-xl">all_inclusive</span>
 </div>
 </div>
-<button class="cyber-panel p-2 rounded-none text-primary hover:bg-primary/10 transition-colors">
-<span class="material-symbols-outlined text-lg">settings_suggest</span>
-</button>
-</header>
-<main class="flex-1 relative w-full h-full overflow-hidden z-10 touch-none">
-<svg class="absolute inset-0 w-full h-full pointer-events-none z-0 filter drop-shadow-[0_0_3px_#00f0ff]">
-<defs>
-<linearGradient id="gradientLine" x1="0%" x2="100%" y1="0%" y2="0%">
-<stop offset="0%" style="stop-color:#00f0ff;stop-opacity:0"></stop>
-<stop offset="50%" style="stop-color:#00f0ff;stop-opacity:1"></stop>
-<stop offset="100%" style="stop-color:#bd00ff;stop-opacity:1"></stop>
-</linearGradient>
-</defs>
-<path class="flowing-dash" d="M180,300 C250,300 150,520 220,520" fill="none" stroke="#00f0ff" stroke-width="2"></path>
-<path d="M220,520 C280,520 300,450 340,400" fill="none" stroke="#bd00ff" stroke-dasharray="2,4" stroke-opacity="0.8" stroke-width="2"></path>
-<g transform="translate(180, 375)">
-<rect fill="#000" height="24" stroke="#00f0ff" stroke-width="1" width="140" x="0" y="0"></rect>
-<text fill="#00f0ff" font-family="JetBrains Mono" font-size="9" font-weight="bold" letter-spacing="1px" text-anchor="middle" x="70" y="16">DATA_LINK::CORRUPT</text>
-<rect fill="#00f0ff" height="4" width="4" x="-2" y="-2"></rect>
-<rect fill="#00f0ff" height="4" width="4" x="138" y="22"></rect>
-</g>
-</svg>
-<div class="absolute top-[220px] left-6 w-64 cyber-panel-secondary p-0 group hover:shadow-[0_0_15px_rgba(189,0,255,0.4)] transition-all duration-300">
-<div class="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-secondary"></div>
-<div class="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-secondary"></div>
-<div class="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-secondary"></div>
-<div class="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-secondary"></div>
-<div class="p-4 relative bg-black/40">
-<div class="flex items-start justify-between mb-3">
-<div class="flex items-center gap-3">
-<div class="w-8 h-8 border border-secondary bg-secondary/10 flex items-center justify-center text-secondary shadow-[0_0_10px_rgba(189,0,255,0.3)]">
-<span class="material-symbols-outlined text-lg">fort</span>
-</div>
-<div>
-<h3 class="text-white font-mono font-bold text-sm tracking-wider uppercase leading-tight text-shadow-[0_0_5px_rgba(255,255,255,0.5)]">Obsidian_Spire</h3>
-<p class="text-[10px] text-secondary font-mono mt-0.5">LOC::MAGIC_FOCUS</p>
-</div>
-</div>
-<button class="text-secondary/50 hover:text-secondary"><span class="material-symbols-outlined text-lg">drag_handle</span></button>
-</div>
-<div class="h-24 w-full border border-secondary/30 mb-3 overflow-hidden relative group-hover:border-secondary transition-colors">
-<img alt="Dark gothic spire silhouette against a purple night sky" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity grayscale hover:grayscale-0" data-alt="Dark gothic spire silhouette against a purple night sky" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAByVTR-yxgCClyixotMUZlPor2O-lqoFPHuXmgVjWa4bFIy_XOXtFuDFgEpSxw9jT2LbYlAUdQ6_jrnu2IC7WYOEozccyXXobBTeyyixE_B9_SnkRIGd1IXmMVOVLZhrGxZMDqisvQxGzBcYenfCND1earVxqjOC5rYdJ96dVnhzBlMHchYwLidtYINofq5wxl9RBCCETqyug6U5ioV2hLz-xhcfr1b-_6WXJvMU-9P5k20l5aAECVQpD1NoTgoSqzCsTve9ON1cA"/>
-<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
-<div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 bg-[length:100%_2px,3px_100%] pointer-events-none"></div>
-</div>
-<div class="flex gap-2 text-[9px] font-mono uppercase tracking-widest">
-<span class="px-2 py-1 bg-secondary/20 text-secondary border border-secondary/50">Ancient</span>
-<span class="px-2 py-1 bg-red-900/40 text-red-500 border border-red-500/50">Danger_Lvl:High</span>
-</div>
-</div>
-</div>
-<div class="absolute top-[480px] left-1/2 -translate-x-1/2 w-72 cyber-panel p-0 group transition-all z-20 hover:scale-[1.02]">
-<div class="corner-accent corner-tl"></div>
-<div class="corner-accent corner-tr"></div>
-<div class="corner-accent corner-bl"></div>
-<div class="corner-accent corner-br"></div>
-<div class="absolute -top-3 -right-3 w-6 h-6 bg-black border border-primary text-primary flex items-center justify-center text-[10px] font-mono font-bold shadow-[0_0_10px_#00f0ff] z-10">02</div>
-<div class="p-5 bg-black/60 relative overflow-hidden">
-<div class="absolute top-0 left-0 w-full h-[1px] bg-primary/50 shadow-[0_0_10px_#00f0ff] animate-[scan_3s_ease-in-out_infinite]"></div>
-<div class="flex items-start justify-between mb-3">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 border border-primary bg-primary/10 flex items-center justify-center text-primary shadow-[0_0_15px_rgba(0,240,255,0.3)]">
-<span class="material-symbols-outlined text-xl">token</span>
-</div>
-<div>
-<h3 class="text-white font-mono font-bold text-base tracking-widest uppercase leading-tight drop-shadow-md">Whispering<br/>Woods</h3>
-<p class="text-[10px] text-primary font-mono mt-1">TERRITORY::FAE</p>
-</div>
-</div>
-<button class="text-primary/50 hover:text-primary"><span class="material-symbols-outlined">drag_handle</span></button>
-</div>
-<p class="text-xs font-mono text-slate-300 mb-4 leading-relaxed border-l-2 border-primary/30 pl-3">
-                &gt; ALERT: Reality shift detected.<br/>
-                &gt; Flora exhibits quantum instability when unobserved.
-            </p>
-<div class="flex items-center justify-between mt-2 pt-3 border-t border-primary/20">
-<div class="flex -space-x-3">
-<div class="w-6 h-6 border border-primary bg-black flex items-center justify-center text-[8px] text-primary font-mono">A</div>
-<div class="w-6 h-6 border border-primary bg-black flex items-center justify-center text-[8px] text-primary font-mono">B</div>
-<div class="w-6 h-6 border border-primary bg-primary/20 flex items-center justify-center text-[8px] text-primary font-mono">+3</div>
-</div>
-<button class="text-primary text-[10px] font-mono font-bold uppercase tracking-widest hover:bg-primary hover:text-black px-2 py-1 transition-colors border border-transparent hover:border-primary">
-                    [ EXPAND_DATA ]
-                </button>
-</div>
-</div>
-</div>
-<div class="absolute top-[350px] left-[320px] w-48 border border-slate-700 bg-black/80 p-3 opacity-60 hover:opacity-100 transition-opacity scale-90">
-<div class="flex items-center gap-2 mb-2">
-<div class="w-6 h-6 border border-slate-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-xs text-slate-400">water</span>
-</div>
-<h4 class="text-slate-400 font-mono font-bold text-xs uppercase tracking-wider">Sunken_Grotto</h4>
-</div>
-<div class="h-1 w-full bg-slate-900 overflow-hidden border border-slate-800">
-<div class="h-full bg-slate-500 w-1/3"></div>
-</div>
-<p class="text-[9px] font-mono text-slate-600 mt-1 uppercase">Loading_Assets...</p>
-</div>
-</main>
-<div class="absolute bottom-28 right-4 flex flex-col gap-3 z-20">
-<div class="bg-black border border-primary/30 p-1 flex flex-col gap-1 shadow-[0_0_10px_rgba(0,0,0,0.8)]">
-<button class="w-8 h-8 flex items-center justify-center text-primary hover:bg-primary hover:text-black transition-colors border border-transparent hover:border-primary/50">
-<span class="material-symbols-outlined text-lg">add</span>
-</button>
-<div class="h-[1px] w-full bg-primary/20"></div>
-<button class="w-8 h-8 flex items-center justify-center text-primary hover:bg-primary hover:text-black transition-colors border border-transparent hover:border-primary/50">
-<span class="material-symbols-outlined text-lg">remove</span>
-</button>
-</div>
-<button class="w-10 h-10 bg-black border border-primary text-primary hover:bg-primary hover:text-black transition-all shadow-[0_0_15px_rgba(0,240,255,0.2)] flex items-center justify-center group">
-<span class="material-symbols-outlined text-lg group-hover:scale-110 transition-transform">center_focus_weak</span>
-</button>
-</div>
-<div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-30">
-<button class="group relative flex items-center justify-center h-14 pl-6 pr-8 bg-black border-2 border-primary shadow-[0_0_20px_rgba(0,240,255,0.4)] hover:shadow-[0_0_30px_rgba(0,240,255,0.7)] transition-all active:scale-95 text-primary overflow-hidden clip-path-polygon">
-<div class="absolute inset-0 bg-primary/10 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-300"></div>
-<span class="material-symbols-outlined mr-3 text-2xl group-hover:rotate-90 transition-transform duration-500">add_circle</span>
-<div class="flex flex-col items-start">
-<span class="font-mono font-bold tracking-widest text-sm">CREATE_NODE</span>
-<span class="text-[9px] font-mono opacity-60">INIT_SEQUENCE</span>
-</div>
-<div class="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary"></div>
-<div class="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-primary"></div>
-</button>
-</div>
-<nav class="absolute bottom-0 w-full z-40 pointer-events-none">
-<div class="w-full flex justify-center pointer-events-auto">
-<div class="flex gap-8 border-t border-l border-r border-primary/50 bg-black/90 px-8 pb-8 pt-4 clip-path-polygon backdrop-blur-md shadow-[0_-5px_20px_rgba(0,0,0,0.8)] rounded-t-lg relative">
-<div class="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_10px_#00f0ff]"></div>
-<a class="flex flex-col items-center justify-end gap-1 text-primary group" href="#">
-<div class="relative">
-<span class="material-symbols-outlined text-[24px] group-hover:text-white transition-colors z-10 relative">grid_view</span>
-<div class="absolute inset-0 bg-primary blur-md opacity-40 group-hover:opacity-80 transition-opacity"></div>
-</div>
-<span class="text-[9px] font-mono font-bold tracking-widest uppercase mt-1">Canvas</span>
+<div class="flex flex-col gap-4 w-full px-2">
+<a class="w-full aspect-square flex items-center justify-center rounded-xl bg-primary/20 text-primary transition-all hover:bg-primary/30 group relative" href="#">
+<span class="material-symbols-outlined text-xl group-hover:scale-110 transition-transform">dashboard</span>
+<div class="absolute left-1 top-1/2 -translate-y-1/2 w-1 h-1 bg-primary rounded-full"></div>
 </a>
-<a class="flex flex-col items-center justify-end gap-1 text-slate-500 hover:text-primary transition-colors group" href="#">
-<span class="material-symbols-outlined text-[24px]">account_tree</span>
-<span class="text-[9px] font-mono font-bold tracking-widest uppercase mt-1">Timeline</span>
+<a class="w-full aspect-square flex items-center justify-center rounded-xl text-slate-500 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined text-xl group-hover:scale-110 transition-transform">history</span>
 </a>
-<a class="flex flex-col items-center justify-end gap-1 text-slate-500 hover:text-primary transition-colors group" href="#">
-<span class="material-symbols-outlined text-[24px]">group</span>
-<span class="text-[9px] font-mono font-bold tracking-widest uppercase mt-1">Entities</span>
+<a class="w-full aspect-square flex items-center justify-center rounded-xl text-slate-500 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined text-xl group-hover:scale-110 transition-transform">analytics</span>
 </a>
-<a class="flex flex-col items-center justify-end gap-1 text-slate-500 hover:text-primary transition-colors group" href="#">
-<span class="material-symbols-outlined text-[24px]">settings_system_daydream</span>
-<span class="text-[9px] font-mono font-bold tracking-widest uppercase mt-1">Config</span>
+<a class="w-full aspect-square flex items-center justify-center rounded-xl text-slate-500 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined text-xl group-hover:scale-110 transition-transform">folder_open</span>
 </a>
+</div>
+<div class="mt-auto flex flex-col gap-4 w-full px-2">
+<a class="w-full aspect-square flex items-center justify-center rounded-xl text-slate-500 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined text-xl group-hover:scale-110 transition-transform">settings</span>
+</a>
+<div class="w-full aspect-square flex items-center justify-center rounded-full border border-white/10 overflow-hidden cursor-pointer hover:border-primary/50 transition-colors">
+<img alt="User" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwYrVKIDpqLAD76_9fzBGlODa8iL3ExVx-4yRjnodL7mwcA5seFPWF85gNVKoFQc03D_MnK_0M77w_ulEDjH8bOk9jMnpSSEPGfVw-Bt5PYXp_46CHhaKBrrRKVtWGf6-aA_JodbdIs1hz0czSEuWVPH3Er4iuovXVsEo2og_d0LRxZWaKLO9t2hI-vfd_vZym3ClqWxLHcDwuKkGAwLvlbcGkGnQO44wOhIMJsduVU4GfY7sMMlQZ5RfPMusGEyRwsoQETkMmeBYw"/>
 </div>
 </div>
 </nav>
-<div class="absolute top-20 right-4 z-20">
-<button class="w-10 h-10 bg-black border border-primary/40 rounded-none flex items-center justify-center text-primary/70 hover:text-primary hover:border-primary hover:shadow-[0_0_10px_rgba(0,240,255,0.3)] transition-all">
-<span class="material-symbols-outlined text-xl">search</span>
+<div class="flex flex-1 h-full">
+<section class="w-[40%] h-full flex flex-col bg-surface-dark border-r border-white/5 relative z-20">
+<div class="p-8 pb-0">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h2 class="text-xs font-bold text-primary tracking-[0.2em] uppercase mb-1">Focus Mode Active</h2>
+<h1 class="text-2xl font-bold text-white">Deep Work Session</h1>
+</div>
+<button class="p-2 rounded-lg bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">more_horiz</span>
 </button>
+</div>
+<div class="bg-surface-light border border-white/5 rounded-2xl p-8 mb-8 relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent opacity-50"></div>
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/20 blur-[60px] rounded-full"></div>
+<div class="relative z-10 flex flex-col items-center justify-center">
+<div class="text-[5rem] font-bold font-mono text-white leading-none tracking-tighter drop-shadow-[0_0_15px_rgba(124,58,237,0.5)] tabular-nums">
+                            24:15
+                        </div>
+<div class="flex items-center gap-2 mt-4 text-primary/80 font-medium tracking-wide text-sm uppercase">
+<span class="w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_8px_#7c3aed]"></span>
+                            Refactoring Auth API
+                        </div>
+</div>
+<div class="absolute bottom-0 left-0 w-full h-1 bg-white/5">
+<div class="h-full bg-primary shadow-[0_0_10px_#7c3aed]" style="width: 45%"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3 mb-8">
+<button class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-white font-semibold shadow-neon-violet hover:bg-primary-glow transition-all active:scale-95">
+<span class="material-symbols-outlined">pause</span>
+                        Pause
+                    </button>
+<button class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white/5 text-white font-medium border border-white/5 hover:bg-white/10 transition-all">
+<span class="material-symbols-outlined">check_circle</span>
+                        Complete
+                    </button>
+</div>
+</div>
+<div class="flex-1 overflow-hidden flex flex-col px-8 pb-4">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest">Upcoming Threads</h3>
+<span class="text-xs text-slate-600">3 Remaining</span>
+</div>
+<div class="flex-1 overflow-y-auto pr-2 space-y-2">
+<div class="p-4 rounded-lg bg-primary/5 border border-primary/20 relative group">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l-lg shadow-[0_0_8px_#7c3aed]"></div>
+<div class="flex justify-between items-center mb-1">
+<h4 class="text-sm font-bold text-white">Refactor Auth API</h4>
+<span class="material-symbols-outlined text-primary text-sm animate-spin">sync</span>
+</div>
+<p class="text-xs text-slate-400 line-clamp-1">Implement JWT rotation and secure cookie storage.</p>
+<div class="mt-3 flex gap-2">
+<span class="text-[10px] font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/10">BACKEND</span>
+<span class="text-[10px] font-mono text-slate-500 border border-white/5 px-1.5 py-0.5 rounded">HIGH PRIORITY</span>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-light border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group cursor-pointer">
+<div class="flex justify-between items-center mb-1">
+<h4 class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors">Design System Audit</h4>
+<span class="material-symbols-outlined text-slate-600 group-hover:text-primary transition-colors text-lg">play_arrow</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="text-[10px] text-slate-500">UI Kit â¢ Est 2h</span>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-light border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group cursor-pointer">
+<div class="flex justify-between items-center mb-1">
+<h4 class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors">Client Meeting Notes</h4>
+<span class="material-symbols-outlined text-slate-600 group-hover:text-primary transition-colors text-lg">play_arrow</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="text-[10px] text-slate-500">Admin â¢ Est 30m</span>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-light border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group cursor-pointer opacity-70">
+<div class="flex justify-between items-center mb-1">
+<h4 class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors">Review PR #402</h4>
+<span class="material-symbols-outlined text-slate-600 group-hover:text-primary transition-colors text-lg">play_arrow</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="text-[10px] text-slate-500">DevOps â¢ Est 15m</span>
+</div>
+</div>
+<button class="w-full py-2 mt-2 border border-dashed border-white/10 rounded-lg text-xs text-slate-500 hover:text-white hover:border-white/20 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">add</span>
+                        Add New Thread
+                    </button>
+</div>
+</div>
+<div class="p-4 border-t border-white/5 bg-black/20 flex justify-between text-xs text-slate-500">
+<span>Session: 4.5 hrs</span>
+<span>Threads: 6/8</span>
+</div>
+</section>
+<main class="w-[60%] h-full relative overflow-hidden bg-background-dark flex flex-col">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-grid-pattern opacity-30"></div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-primary/10 rounded-full blur-[100px] mix-blend-screen pointer-events-none"></div>
+</div>
+<header class="relative z-10 p-8 flex justify-between items-center">
+<div>
+<h2 class="text-2xl font-bold text-white tracking-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">Daily Tapestry</h2>
+<p class="text-slate-400 text-xs mt-1">Generative Output â¢ Oct 25, 2023</p>
+</div>
+<div class="flex gap-2">
+<button class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors">
+<span class="material-symbols-outlined text-lg">share</span>
+</button>
+<button class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors">
+<span class="material-symbols-outlined text-lg">download</span>
+</button>
+<button class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors">
+<span class="material-symbols-outlined text-lg">fullscreen</span>
+</button>
+</div>
+</header>
+<div class="flex-1 relative z-0 flex items-end justify-center pb-0 px-8">
+<div class="w-full h-full relative" id="tapestry-container">
+<svg class="w-full h-full" preserveAspectRatio="xMidYMax meet" viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="gradVertical" x1="0%" x2="0%" y1="100%" y2="0%">
+<stop offset="0%" style="stop-color:#7c3aed;stop-opacity:0"></stop>
+<stop offset="50%" style="stop-color:#7c3aed;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#d8b4fe;stop-opacity:1"></stop>
+</linearGradient>
+<filter height="200%" id="glow-intense" width="200%" x="-50%" y="-50%">
+<feGaussianBlur result="coloredBlur" stdDeviation="6"></feGaussianBlur>
+<feMerge>
+<feMergeNode in="coloredBlur"></feMergeNode>
+<feMergeNode in="coloredBlur"></feMergeNode>
+<feMergeNode in="SourceGraphic"></feMergeNode>
+</feMerge>
+</filter>
+<filter height="200%" id="glow-subtle" width="200%" x="-50%" y="-50%">
+<feGaussianBlur result="coloredBlur" stdDeviation="3"></feGaussianBlur>
+<feMerge>
+<feMergeNode in="coloredBlur"></feMergeNode>
+<feMergeNode in="SourceGraphic"></feMergeNode>
+</feMerge>
+</filter>
+</defs>
+<path d="M300,800 C200,600 400,600 300,400" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2"></path>
+<path d="M250,800 C150,650 350,650 250,450" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"></path>
+<path d="M350,800 C250,650 450,650 350,450" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"></path>
+<path d="M100,800 C150,600 50,500 200,300" fill="none" filter="url(#glow-subtle)" stroke="#7c3aed" stroke-opacity="0.4" stroke-width="3"></path>
+<circle cx="200" cy="300" fill="#fff" fill-opacity="0.5" r="3"></circle>
+<path class="animate-float" d="M500,800 C400,500 550,400 350,200" fill="none" filter="url(#glow-intense)" stroke="#8b5cf6" stroke-opacity="0.6" stroke-width="4" style="animation-delay: 1s;"></path>
+<circle cx="350" cy="200" fill="#fff" r="4"></circle>
+<path class="animate-float" d="M300,800 C200,700 400,600 300,100" fill="none" filter="url(#glow-subtle)" stroke="#7c3aed" stroke-opacity="0.5" stroke-width="3" style="animation-delay: 2s;"></path>
+<circle cx="300" cy="100" fill="#fff" r="3"></circle>
+<path d="M300,800 C280,750 320,750 300,700" fill="none" filter="url(#glow-intense)" stroke="url(#gradVertical)" stroke-linecap="round" stroke-width="6">
+<animate attributeName="d" dur="8s" repeatCount="indefinite" values="M300,800 C280,750 320,750 300,700; M300,800 C250,650 350,650 300,500; M300,800 C280,750 320,750 300,700"></animate>
+</path>
+<circle cx="300" cy="800" fill="#fff" filter="url(#glow-intense)" r="8"></circle>
+</svg>
+</div>
+</div>
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-center pointer-events-none">
+<p class="text-[10px] text-slate-500 uppercase tracking-widest mb-2">Weave Origin</p>
+<div class="w-1 h-8 bg-gradient-to-t from-primary to-transparent mx-auto rounded-full"></div>
+</div>
+</main>
 </div>
 
 </body></html>
